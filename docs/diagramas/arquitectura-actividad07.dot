@@ -1,0 +1,14 @@
+digraph A07 { rankdir=LR; graph [fontname="Liberation Sans", fontsize=11, nodesep=0.45, ranksep=0.7, dpi=170, label="EcoCompra Tech · Arquitectura distribuida (Actividad 07)", labelloc=t, fontsize=14];
+node [fontname="Liberation Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#EAF1E6", color="#1E4D3A"];
+edge [fontname="Liberation Sans", fontsize=9, color="#1E4D3A"];
+nav [label="Navegador\nAngular 22\n(ecocompra-web)", fillcolor="#FFF6D6"];
+subgraph cluster_main { label="Sistema principal · ecocompra-tech"; style=rounded; color="#65815F";
+  sec [label="Spring Security\nlogin + JWT"]; neg [label="Productos · Clientes\nVentas · Usuarios"]; cli [label="InventarioClient\n(RestClient)"]; }
+subgraph cluster_inv { label="Servicio independiente · inventario-service"; style=rounded; color="#65815F";
+  isec [label="Valida el mismo JWT\n(HS256, emisor, audiencia)"]; iapi [label="GET /api/inventario/...\nresumen · productos · alertas"]; irep [label="Consultas SQL nativas\nde solo lectura"]; }
+db [label="Base de datos\nMySQL / H2", shape=cylinder, fillcolor="#E1EBF5"];
+nav -> sec [label="REST/JSON\nBearer JWT"]; sec -> neg; sec -> cli [label="/api/inventario/*"];
+cli -> isec [label="REST/JSON\nreenvía el JWT", color="#B5651D", fontcolor="#B5651D", penwidth=1.6];
+isec -> iapi -> irep;
+neg -> db [label="JPA (lectura/escritura)"]; irep -> db [label="JDBC (solo lectura)", style=dashed];
+}

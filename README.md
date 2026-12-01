@@ -1,4 +1,27 @@
-# EcoCompra Tech — Actividad 06
+# EcoCompra Tech — Actividad 07
+
+Servicio independiente de inventario, comunicacion REST entre servicios, Swagger/OpenAPI y despliegue WAR en Apache Tomcat 11. La guia completa (REST vs SOAP, arquitectura, despliegue y evaluacion de WildFly/WebLogic) esta en [docs/actividad07.md](docs/actividad07.md).
+
+Desarrollo local, desde la raiz y en tres terminales:
+
+```powershell
+.\scripts\iniciar-campo.ps1        # backend principal  http://localhost:8080
+.\scripts\iniciar-inventario.ps1   # inventario-service http://localhost:8081
+.\scripts\iniciar-frontend.ps1     # Angular            http://localhost:4200
+```
+
+Pruebas y despliegue:
+
+```powershell
+.\mvnw.cmd verify
+.\mvnw.cmd -f inventario-service\pom.xml verify
+.\tests\actividad07\verificar.ps1
+.\scripts\empaquetar-tomcat.ps1 -TomcatHome C:\tomcat11
+```
+
+---
+
+## Actividad 06
 
 Paginacion de productos en Spring Boot y Angular, filtros JPQL, Swagger/OpenAPI y pruebas reales de commit y rollback.
 
