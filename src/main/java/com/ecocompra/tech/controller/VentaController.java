@@ -24,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/ventas")
 @RequiredArgsConstructor
+@io.swagger.v3.oas.annotations.tags.Tag(name="Ventas",description="Operaciones transaccionales. ADMIN y VENDEDOR registran; solo ADMIN edita y elimina. Stock insuficiente devuelve 409 y revierte todos los cambios.")
 public class VentaController {
 
     private final VentaService ventaService;

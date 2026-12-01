@@ -31,6 +31,8 @@ public class AuthController {
     public record LoginResponse(String accessToken, String tokenType, long expiresIn,
                                 String username, List<String> roles) {}
     @PostMapping("/login")
+    @io.swagger.v3.oas.annotations.Operation(summary="Obtener JWT con credenciales locales")
+    @io.swagger.v3.oas.annotations.security.SecurityRequirements
     public LoginResponse login(@Valid @RequestBody LoginRequest request) {
         var principal = authentication.authenticate(
             new UsernamePasswordAuthenticationToken(request.username(), request.password()));

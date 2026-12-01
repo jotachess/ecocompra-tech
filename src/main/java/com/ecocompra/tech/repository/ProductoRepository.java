@@ -13,6 +13,17 @@ import com.ecocompra.tech.entity.Producto;
 
 @Repository
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
+    @Query(value="""
+        select p from Producto p join fetch p.categoria
+        where (:nombre = '' or lower(p.nombre) like lower(:nombre) escape '!')
+          and (:idCategoria is null or p.categoria.idCategoria = :idCategoria)
+        """, countQuery="""
+        select count(p) from Producto p
+        where (:nombre = '' or lower(p.nombre) like lower(:nombre) escape '!')
+          and (:idCategoria is null or p.categoria.idCategoria = :idCategoria)
+        """)
+    org.springframework.data.domain.Page<Producto> buscarPagina(@Param("nombre") String nombre,
+        @Param("idCategoria") Long idCategoria,org.springframework.data.domain.Pageable pageable);
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Producto p where p.idProducto = :id")
     java.util.Optional<Producto> bloquearPorId(@Param("id") Long id);

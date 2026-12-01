@@ -7,6 +7,7 @@ import com.ecocompra.tech.dto.ProductoDto;
 import com.ecocompra.tech.entity.Producto;
 
 public interface ProductoService {
+    com.ecocompra.tech.dto.PaginaDto<Producto> paginar(int page,int size,String q,Long idCategoria,String sort,String direction);
 
     // --- Operaciones CRUD estándar ---
 

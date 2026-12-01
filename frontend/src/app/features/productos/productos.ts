@@ -1,7 +1,7 @@
 import { FieldError } from '../../core/field-error';
 import { notBlank } from '../../core/form-validation';
 import { ProductoService } from '../../core/services/productos.service';
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
 import { CurrencyPipe, NgClass } from '@angular/common';
 import {
   FormBuilder,
@@ -10,7 +10,7 @@ import {
   Validators,
   AbstractControl,
 } from '@angular/forms';
-import { finalize, forkJoin } from 'rxjs';
+import { finalize, Subscription } from 'rxjs';
 import { apiError } from '../../core/http-error';
 import { AuthService } from '../../core/auth.service';
 import { Producto, Categoria } from '../../core/models';
@@ -19,7 +19,7 @@ import { Producto, Categoria } from '../../core/models';
   imports: [FieldError, CurrencyPipe, NgClass, ReactiveFormsModule, FormsModule],
   templateUrl: './productos.html',
 })
-export class Productos implements OnInit {
+export class Productos implements OnInit, OnDestroy {
   private productoService = inject(ProductoService);
   auth = inject(AuthService);
   private fb = inject(FormBuilder);
@@ -31,11 +31,23 @@ export class Productos implements OnInit {
   busy = signal(false);
   editing = signal<number | null>(null);
   pendingDelete = signal<number | null>(null);
-  filtered = computed(() =>
-    this.rows().filter((p) =>
-      p.nombre.toLocaleLowerCase().includes(this.search().toLocaleLowerCase()),
-    ),
-  );
+  pageIndex = signal(0);
+  pageSize = signal(5);
+  total = signal(0);
+  totalPages = signal(0);
+  category = signal<number | null>(null);
+  order = signal('nombre,asc');
+  loading = signal(false);
+  private listing?: Subscription;
+  private categoryRequest?: Subscription;
+  applyFilters() { this.pageIndex.set(0); this.load(); }
+  changeSize(size: number) { this.pageSize.set(Number(size)); this.applyFilters(); }
+  go(page: number) {
+    if (this.loading() || page < 0 || page >= this.totalPages()) return;
+    this.pageIndex.set(page); this.load();
+  }
+  clearFilters() { this.search.set(''); this.category.set(null); this.order.set('nombre,asc'); this.applyFilters(); }
+  ngOnDestroy() { this.listing?.unsubscribe(); this.categoryRequest?.unsubscribe(); }
   form = this.fb.group(
     {
       nombre: ['', [Validators.required, notBlank, Validators.maxLength(120)]],
@@ -65,19 +77,25 @@ export class Productos implements OnInit {
     },
   );
   ngOnInit() {
+    this.categoryRequest = this.productoService.categories().subscribe({
+      next: r => this.categories.set(r), error: e => this.error.set(apiError(e)),
+    });
     this.load();
   }
   load() {
-    forkJoin({
-      p: this.productoService.list(),
-      c: this.productoService.categories(),
-    }).subscribe({
-      next: (r) => {
-        this.rows.set(r.p);
-        this.categories.set(r.c);
-      },
-      error: (e) => this.error.set(apiError(e)),
-    });
+    this.listing?.unsubscribe();
+    this.loading.set(true); this.error.set('');
+    this.listing = this.productoService.page(this.pageIndex(), this.pageSize(), this.search(), this.category(), this.order())
+      .subscribe({
+        next: r => {
+          if (r.number > 0 && !r.content.length && r.number >= r.totalPages) {
+            this.pageIndex.set(Math.max(0, r.totalPages - 1)); this.load(); return;
+          }
+          this.rows.set(r.content); this.total.set(r.totalElements); this.totalPages.set(r.totalPages);
+          this.loading.set(false);
+        },
+        error: e => { this.loading.set(false); this.error.set(apiError(e)); },
+      });
   }
   edit(p: Producto) {
     this.editing.set(p.idProducto);
@@ -132,7 +150,6 @@ export class Productos implements OnInit {
     if (this.busy()) return;
     this.busy.set(true);
     this.notice.set('');
-    this.error.set('');
     this.error.set('');
     this.productoService.remove(id).pipe(finalize(() => this.busy.set(false))).subscribe({
       next: () => {

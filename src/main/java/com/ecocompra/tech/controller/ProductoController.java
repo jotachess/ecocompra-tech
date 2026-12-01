@@ -27,6 +27,19 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/productos")
 @RequiredArgsConstructor
 public class ProductoController {
+    @GetMapping("/paginados")
+    @io.swagger.v3.oas.annotations.Operation(summary="Paginar y filtrar productos con JPQL",
+        description="ADMIN y VENDEDOR. Pagina desde 0, size de 1 a 50, q literal de hasta 120 caracteres. Orden permitido: idProducto, nombre, precio o stock. Desempate estable por ID.")
+    @io.swagger.v3.oas.annotations.responses.ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode="200",description="Pagina, incluso vacia"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode="400",description="Parametros invalidos"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode="401",description="JWT ausente o invalido")})
+    public com.ecocompra.tech.dto.PaginaDto<Producto> paginados(
+        @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="5") int size,
+        @RequestParam(defaultValue="") String q,@RequestParam(required=false) Long idCategoria,
+        @RequestParam(defaultValue="nombre") String sort,@RequestParam(defaultValue="asc") String direction) {
+        return productoService.paginar(page,size,q,idCategoria,sort,direction);
+    }
 
     private final ProductoService productoService;
 
