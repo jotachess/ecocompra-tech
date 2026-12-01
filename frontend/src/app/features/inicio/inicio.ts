@@ -44,5 +44,8 @@ export class Inicio implements OnInit {
   documentados() {
     return this.productos().filter((p) => !!p.fuenteTecnica).length;
   }
+  porcentajeDocumentados() {
+    const total = this.productos().length;
+    return total ? Math.round((this.documentados() / total) * 100) : 0;
+  }
 }
-
