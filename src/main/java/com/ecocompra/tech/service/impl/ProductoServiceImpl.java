@@ -22,6 +22,20 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional
 public class ProductoServiceImpl implements ProductoService {
+    @Override @Transactional(readOnly=true)
+    public com.ecocompra.tech.dto.PaginaDto<Producto> paginar(int page,int size,String q,Long idCategoria,String sort,String direction) {
+        if(page<0||page>1000000||size<1||size>50) throw new IllegalArgumentException("Pagina entre 0 y 1000000; tamano entre 1 y 50.");
+        if(q==null||q.length()>120) throw new IllegalArgumentException("La busqueda admite hasta 120 caracteres.");
+        if(idCategoria!=null&&idCategoria<=0) throw new IllegalArgumentException("La categoria debe ser positiva.");
+        if(!java.util.Set.of("idProducto","nombre","precio","stock").contains(sort)) throw new IllegalArgumentException("Orden no permitido.");
+        if(!java.util.Set.of("asc","desc").contains(direction)) throw new IllegalArgumentException("Direccion asc o desc.");
+        var order=org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.fromString(direction),sort);
+        if(!sort.equals("idProducto"))order=order.and(org.springframework.data.domain.Sort.by("idProducto"));
+        String trimmed=q.trim();
+        String pattern=trimmed.isEmpty()?"":"%"+trimmed.replace("!","!!").replace("%","!%").replace("_","!_")+"%";
+        return com.ecocompra.tech.dto.PaginaDto.de(productoRepository.buscarPagina(pattern,idCategoria,
+                org.springframework.data.domain.PageRequest.of(page,size,order)));
+    }
 
     private final ProductoRepository productoRepository;
     private final CategoriaRepository categoriaRepository;

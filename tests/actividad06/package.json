@@ -1,0 +1,5 @@
+{
+  "name": "ecocompra-actividad06-funcionales", "private": true,
+  "scripts": { "test": "node verificar.cjs" },
+  "devDependencies": { "playwright": "1.62.1" }
+}

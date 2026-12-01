@@ -69,3 +69,8 @@ export type RolUsuario = 'ADMIN' | 'VENDEDOR';
 export interface Usuario { id: number; username: string; rol: RolUsuario; activo: boolean; }
 export interface UsuarioCreate { username: string; password: string; rol: RolUsuario; }
 export interface UsuarioUpdate { rol: RolUsuario; activo: boolean; }
+
+export interface Pagina<T> {
+  content: T[]; number: number; size: number; totalElements: number;
+  totalPages: number; first: boolean; last: boolean;
+}

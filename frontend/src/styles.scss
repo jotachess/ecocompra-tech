@@ -1006,3 +1006,23 @@ summary span {
     margin-top: 5px;
   }
 }
+
+.catalog-filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; padding: 20px; border-bottom: 1px solid #dbe4db; }
+.catalog-filters label,.pagination-bar label { display: block; font-size: .78rem; font-weight: 600; margin-bottom: 6px; }
+.catalog-filters input,.catalog-filters select { width: 100%; margin: 0; }
+.filter-actions { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+.pagination-bar { display: flex; gap: 14px; padding: 18px 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; border-top: 1px solid #dbe4db; }
+.pagination-bar p { font-size: .8rem; margin: 0; }
+.pagination-bar select { width: auto; margin: 0; padding: 8px; }
+.page-buttons { display: flex; gap: 5px; flex-wrap: wrap; }
+.page-buttons button { padding: 8px 10px; }
+.catalog-state { padding: 12px 20px; color: #274e3b; }
+@media (max-width:760px) { .catalog-filters { grid-template-columns: 1fr; } .pagination-bar { align-items: start; } }
+@media (max-width:760px) {
+  .workspace, .resource-grid { grid-template-columns: minmax(0,1fr); }
+  .sidebar, .catalog-filters > *, .field-grid > * { min-width: 0; }
+  .sidebar nav { flex-wrap: wrap; }
+  .sidebar nav a { flex: 1 1 90px; min-width: 0; }
+  .field-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .panel-heading, .page-heading { flex-wrap: wrap; }
+}

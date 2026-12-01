@@ -5,7 +5,7 @@
     <p class="muted">Organiza el catálogo y documenta la información de cada equipo.</p>
   </div>
   <span class="count-tag"
-    >{{ rows().length }} {{ rows().length === 1 ? 'producto' : 'productos' }}</span
+    >{{ total() }} {{ total() === 1 ? 'producto' : 'productos' }}</span
   >
 </div>
 @if (error()) {
@@ -16,18 +16,19 @@
 }
 <div class="resource-grid" [class.readonly]="!auth.admin()">
   <section class="panel">
-    <div class="panel-heading">
-      <h2>Tu catálogo</h2>
-      <label class="search"
-        ><span>⌕</span
-        ><input
-          aria-label="Buscar producto"
-          placeholder="Buscar producto…"
-          [ngModel]="search()"
-          (ngModelChange)="search.set($event)"
-      /></label>
-    </div>
-    <div class="table-scroll">
+    <div class="panel-heading"><h2>Tu catálogo</h2><span class="muted">Consulta paginada en el servidor</span></div>
+    <form class="catalog-filters" (ngSubmit)="applyFilters()">
+      <div><label for="busqueda">Buscar producto</label>
+      <input id="busqueda" aria-label="Buscar producto" maxlength="120" placeholder="Nombre del equipo" [ngModel]="search()" (ngModelChange)="search.set($event)" name="search" /></div>
+      <div><label for="filtro-categoria">Categoría</label><select id="filtro-categoria" name="category" [ngModel]="category()" (ngModelChange)="category.set($event)">
+      <option [ngValue]="null">Todas</option>@for(c of categories(); track c.idCategoria){<option [ngValue]="c.idCategoria">{{ c.nombre }}</option>}</select></div>
+      <div><label for="orden">Ordenar por</label><select id="orden" name="order" [ngModel]="order()" (ngModelChange)="order.set($event)">
+      <option value="nombre,asc">Nombre A a Z</option><option value="precio,asc">Menor precio</option><option value="precio,desc">Mayor precio</option><option value="stock,asc">Menor stock</option></select></div>
+      <div class="filter-actions"><button class="primary" type="submit" [disabled]="loading()">Aplicar filtros</button>
+      <button class="secondary" type="button" (click)="clearFilters()" [disabled]="loading()">Limpiar filtros</button></div>
+    </form>
+    @if(loading()){<p class="catalog-state" role="status">Cargando productos…</p>}
+    <div class="table-scroll" [attr.aria-busy]="loading()">
       <table>
         <thead>
           <tr>
@@ -41,7 +42,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (p of filtered(); track p.idProducto) {
+          @for (p of rows(); track p.idProducto) {
             <tr>
               <td>
                 <strong>{{ p.nombre }}</strong
@@ -86,6 +87,15 @@
         </tbody>
       </table>
     </div>
+    <nav class="pagination-bar" aria-label="Paginación de productos">
+      <div><label for="tamano-pagina">Por página</label><select id="tamano-pagina" [ngModel]="pageSize()" (ngModelChange)="changeSize($event)" [disabled]="loading()">
+      <option [ngValue]="5">5</option><option [ngValue]="10">10</option><option [ngValue]="20">20</option></select></div>
+      <p aria-live="polite">Página {{ totalPages() ? pageIndex() + 1 : 0 }} de {{ totalPages() }} · {{ total() }} resultados</p>
+      <div class="page-buttons"><button class="secondary" type="button" aria-label="Primera página" (click)="go(0)" [disabled]="loading() || pageIndex() === 0">«</button>
+      <button class="secondary" type="button" (click)="go(pageIndex() - 1)" [disabled]="loading() || pageIndex() === 0">Anterior</button>
+      <button class="secondary" type="button" (click)="go(pageIndex() + 1)" [disabled]="loading() || pageIndex() + 1 >= totalPages()">Siguiente</button>
+      <button class="secondary" type="button" aria-label="Última página" (click)="go(totalPages() - 1)" [disabled]="loading() || pageIndex() + 1 >= totalPages()">»</button></div>
+    </nav>
   </section>
   @if (auth.admin()) {
     <section class="panel form-panel">
