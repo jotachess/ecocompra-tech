@@ -63,3 +63,17 @@ jobs:
           TEST_MYSQL_USER: ecocompra_ci
           TEST_MYSQL_PASSWORD: ci-only
         run: bash mvnw -B -Dspring.profiles.active=mysql verify
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compilar Angular (produccion)
+        working-directory: frontend
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm build
