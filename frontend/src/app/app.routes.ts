@@ -23,6 +23,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./features/ventas/ventas').then((m) => m.Ventas),
   },
+  {
+    path: 'inventario',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/inventario/inventario').then((m) => m.Inventario),
+  },
   { path: 'usuarios', canActivate: [adminGuard], loadComponent: () => import('./features/usuarios/usuarios').then(m => m.Usuarios) },
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
   { path: '**', redirectTo: 'inicio' },

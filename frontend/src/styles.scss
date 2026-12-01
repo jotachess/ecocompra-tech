@@ -992,6 +992,11 @@ tr:last-child td {
   color: var(--success);
   border-color: var(--success-border);
 }
+.badge.out {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
 
 .badge.low {
   background: var(--warning-bg);
