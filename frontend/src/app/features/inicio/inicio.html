@@ -4,44 +4,72 @@
     <h1>Hola, {{ auth.user() }}<span class="heading-dot">.</span></h1>
     <p class="muted">Este es el estado actual de tu espacio de compras.</p>
   </div>
-  <a class="primary" routerLink="/productos">Explorar catálogo <span>↗</span></a>
+  <a class="primary" routerLink="/productos">
+    <span>Explorar catálogo</span>
+    <span class="btn-arrow" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="7" y1="17" x2="17" y2="7" />
+        <polyline points="7 7 17 7 17 17" />
+      </svg>
+    </span>
+  </a>
 </div>
 @if (error()) {
   <div class="alert error" role="alert">{{ error() }}</div>
 }
 @if (loading()) {
-  <p class="muted" role="status">Cargando el resumen…</p>
+  <p class="muted loading-inline" role="status">Cargando el resumen…</p>
 }
 <section class="stats">
-  <article>
-    <span class="stat-icon">▦</span>
+  <article class="stat-card stat-sage">
+    <span class="stat-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z" />
+        <path d="M12 12 20 7.5M12 12v9M12 12 4 7.5" />
+      </svg>
+    </span>
     <p>Productos en catálogo</p>
-    <strong>{{ productos().length }}</strong
-    ><small>Equipos y accesorios registrados</small>
+    <strong>{{ productos().length }}</strong>
+    <small>Equipos y accesorios registrados</small>
   </article>
-  <article>
-    <span class="stat-icon">♧</span>
+  <article class="stat-card stat-honey">
+    <span class="stat-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+    </span>
     <p>Clientes registrados</p>
-    <strong>{{ clientes().length }}</strong
-    ><small>Contactos de tu organización</small>
+    <strong>{{ clientes().length }}</strong>
+    <small>Contactos de tu organización</small>
   </article>
-  <article>
-    <span class="stat-icon">↗</span>
+  <article class="stat-card stat-clay">
+    <span class="stat-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 17 9 11l4 4 7-8" />
+        <path d="M15 7h5v5" />
+      </svg>
+    </span>
     <p>Ventas registradas</p>
-    <strong>{{ ventas().length }}</strong
-    ><small>Operaciones disponibles para consulta</small>
+    <strong>{{ ventas().length }}</strong>
+    <small>Operaciones disponibles para consulta</small>
   </article>
 </section>
 <section class="purpose-banner">
-  <div>
+  <div class="purpose-copy">
     <p class="eyebrow">COMPRAR MEJOR EMPIEZA POR CONOCER</p>
     <h2>Más información.<br />Mejores decisiones.</h2>
     <p>Documenta los criterios técnicos antes de comparar alternativas.</p>
     <a routerLink="/productos" class="text-link">Consultar los productos →</a>
   </div>
   <div class="purpose-orbit">
-    <span class="orbit-core">e</span><span>Reparabilidad</span><span>Consumo energético</span
-    ><span>Vida útil</span>
+    <div class="orbit-core" aria-hidden="true">e</div>
+    <div class="orbit-pills">
+      <span class="orbit-pill"><i></i>Reparabilidad</span>
+      <span class="orbit-pill"><i></i>Consumo energético</span>
+      <span class="orbit-pill"><i></i>Vida útil</span>
+    </div>
   </div>
 </section>
 <section class="content-grid">
@@ -52,10 +80,15 @@
     </div>
     @for (p of productos().slice(0, 3); track p.idProducto) {
       <div class="preview-row">
-        <span class="product-icon">▦</span>
+        <span class="product-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z" />
+            <path d="M12 12 20 7.5M12 12v9M12 12 4 7.5" />
+          </svg>
+        </span>
         <div>
-          <strong>{{ p.nombre }}</strong
-          ><small>{{ p.categoria.nombre }}</small>
+          <strong>{{ p.nombre }}</strong>
+          <small>{{ p.categoria.nombre }}</small>
         </div>
         <b>{{ p.precio | currency: 'PEN' : 'S/ ' : '1.2-2' }}</b>
       </div>
@@ -70,6 +103,15 @@
       {{ documentados() }} de {{ productos().length }} productos tienen una fuente técnica
       registrada.
     </p>
+    <div class="coverage-meter" aria-hidden="true">
+      <div class="coverage-head">
+        <span>Cobertura técnica</span>
+        <strong>{{ porcentajeDocumentados() }}%</strong>
+      </div>
+      <div class="coverage-track">
+        <div class="coverage-fill" [style.width.%]="porcentajeDocumentados()"></div>
+      </div>
+    </div>
     <p class="note">
       Un campo vacío significa que el dato aún debe documentarse. El sistema no atribuye beneficios
       ambientales sin respaldo.
