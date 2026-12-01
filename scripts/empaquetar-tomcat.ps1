@@ -51,11 +51,21 @@ $taskUtf8 = New-Object System.Text.UTF8Encoding($false)
 [IO.File]::WriteAllText((Join-Path $taskWeb 'config.js'),
     "window.ECOCOMPRA_API_URL = '/ecocompra-tech/api';`r`n", $taskUtf8)
 
+# Tomcat necesita JAVA_HOME: se toma la ruta real del Java 21 con el que se compilo.
+$taskJavaHome = $env:JAVA_HOME
+if (-not $taskJavaHome) {
+    $taskProps = & java.exe -XshowSettings:properties -version 2>&1 | ForEach-Object { "$_" }
+    $taskLinea = $taskProps | Where-Object { $_ -match '^\s*java\.home\s*=' } | Select-Object -First 1
+    if ($taskLinea) { $taskJavaHome = ($taskLinea -split '=', 2)[1].Trim() }
+}
+if (-not $taskJavaHome) { Write-Error 'No se encontro Java 21. Instale un JDK 21 o defina JAVA_HOME.' }
+
 # Variables de entorno que Tomcat lee al iniciar (bin\setenv.bat). Contiene secretos: no compartir.
 $taskDb = (Join-Path $taskDatos 'ecocompra').Replace('\', '/')
 $taskSetenv = @(
     '@echo off',
     'rem Generado por scripts\empaquetar-tomcat.ps1 (Actividad 07). Contiene claves locales: no compartir.',
+    "set `"JAVA_HOME=$taskJavaHome`"",
     'set "SPRING_PROFILES_ACTIVE=campo"',
     "set `"JWT_SECRET=$($taskConfig.JwtSecret)`"",
     "set `"ADMIN_PASSWORD=$($taskConfig.AdminPassword)`"",
