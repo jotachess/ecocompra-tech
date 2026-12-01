@@ -3,7 +3,7 @@ name: Validacion de persistencia
 on:
   pull_request:
   push:
-    branches: [main, feature/actividad-02, feature/repositorios-diana]
+    branches: [main, feature/actividad-02, feature/repositorios-diana, feature/actividad-07]
 
 permissions:
   contents: read
@@ -20,6 +20,10 @@ jobs:
           cache: maven
       - name: Compilar, probar y empaquetar con H2
         run: bash mvnw -B clean verify
+      - name: Servicio de inventario (Actividad 07)
+        run: bash mvnw -B -f inventario-service/pom.xml clean verify
+      - name: Comprobar archivos desplegables
+        run: test -f target/ecocompra-tech.war && test -f inventario-service/target/inventario-service.war
 
   mysql:
     runs-on: ubuntu-latest

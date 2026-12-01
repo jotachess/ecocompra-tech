@@ -55,6 +55,12 @@ public class GlobalExceptionHandler {
         return errorHttp(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Se requiere contenido JSON.", request);
     }
 
+    @ExceptionHandler(ServicioRemotoException.class)
+    public ResponseEntity<ErrorResponseDto> manejarServicioRemoto(
+            ServicioRemotoException ex, HttpServletRequest request) {
+        return errorHttp(ex.getStatus(), ex.getMessage(), request);
+    }
+
     private ResponseEntity<ErrorResponseDto> errorHttp(
             HttpStatus status, String mensaje, HttpServletRequest request) {
         return ResponseEntity.status(status).body(ErrorResponseDto.builder()

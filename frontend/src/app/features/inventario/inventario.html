@@ -1,0 +1,82 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">SERVICIO INDEPENDIENTE</p>
+    <h1>Inventario</h1>
+    <p class="muted">Stock calculado por <strong>inventario-service</strong>, consultado a través del sistema principal.</p>
+  </div>
+  @if (resumen(); as r) {
+    <span class="count-tag">Actualizado {{ r.generadoEn }}</span>
+  }
+</div>
+@if (error()) {
+  <div class="alert error" role="alert">{{ error() }}</div>
+}
+@if (resumen(); as r) {
+  <section class="stats">
+    <article>
+      <span class="stat-icon">▦</span>
+      <p>Productos en inventario</p>
+      <strong>{{ r.totalProductos }}</strong
+      ><small>{{ r.unidadesTotales }} unidades · {{ r.valorInventario | currency: 'PEN' : 'S/ ' : '1.2-2' }}</small>
+    </article>
+    <article>
+      <span class="stat-icon">⊘</span>
+      <p>Sin stock</p>
+      <strong>{{ r.sinStock }}</strong><small>Productos con 0 unidades</small>
+    </article>
+    <article>
+      <span class="stat-icon">!</span>
+      <p>Stock bajo</p>
+      <strong>{{ r.bajoStock }}</strong><small>Entre 1 y {{ r.umbral }} unidades</small>
+    </article>
+  </section>
+}
+<section class="panel">
+  <div class="panel-heading"><h2>Existencias por producto</h2><span class="muted">Ordenado de menor a mayor stock</span></div>
+  <form class="catalog-filters" (ngSubmit)="cargar()">
+    <div>
+      <label for="umbral">Umbral de stock bajo</label>
+      <input id="umbral" name="umbral" type="number" min="0" max="1000" step="1" [ngModel]="umbral()" (ngModelChange)="umbral.set($event)" />
+      @if (!umbralValido()) {
+        <small class="field-error">Ingresa un entero entre 0 y 1000.</small>
+      }
+    </div>
+    <div>
+      <label for="solo-alertas">Mostrar</label>
+      <select id="solo-alertas" name="soloAlertas" [ngModel]="soloAlertas()" (ngModelChange)="soloAlertas.set($event)">
+        <option [ngValue]="false">Todos los productos</option>
+        <option [ngValue]="true">Solo alertas</option>
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button class="primary" type="submit" [disabled]="loading() || !umbralValido()">Consultar inventario</button>
+    </div>
+  </form>
+  @if (loading()) {
+    <p class="catalog-state" role="status">Consultando el servicio de inventario…</p>
+  }
+  <div class="table-scroll" [attr.aria-busy]="loading()">
+    <table>
+      <thead>
+        <tr><th>Producto</th><th>Precio</th><th>Stock</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        @for (p of visibles(); track p.idProducto) {
+          <tr>
+            <td><strong>{{ p.nombre }}</strong><small>{{ p.categoria }}</small></td>
+            <td class="nowrap">{{ p.precio | currency: 'PEN' : 'S/ ' : '1.2-2' }}</td>
+            <td>{{ p.stock }} unid.</td>
+            <td>
+              <span class="badge" [class.out]="p.estado === 'SIN_STOCK'" [class.low]="p.estado === 'BAJO_STOCK'"
+                [class.documented]="p.estado === 'DISPONIBLE'">{{ etiqueta(p.estado) }}</span>
+            </td>
+          </tr>
+        } @empty {
+          @if (!loading() && !error()) {
+            <tr><td colspan="4" class="empty">No hay productos para mostrar.</td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -176,7 +176,7 @@
         <small>EcoCompra Tech · Puerto 8080 · Persistencia JPA configurada</small>
       </div>
 
-      <a href="/api/estado" target="_blank" rel="noopener">
+      <a href="api/estado" target="_blank" rel="noopener">
         Ver estado de la API ↗
       </a>
     </section>
@@ -225,7 +225,7 @@
       const mensaje = document.getElementById("mensaje");
 
       try {
-        const respuesta = await fetch("/api/estado");
+        const respuesta = await fetch("api/estado"); // relativo: funciona en / y en /ecocompra-tech/ (Tomcat)
 
         if (!respuesta.ok) {
           throw new Error("Error HTTP");

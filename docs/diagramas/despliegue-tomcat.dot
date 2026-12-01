@@ -1,0 +1,11 @@
+digraph D07 { rankdir=TB; graph [fontname="Liberation Sans", nodesep=0.4, ranksep=0.45, dpi=170, label="Despliegue en Apache Tomcat 11 (puerto 8080)", labelloc=t, fontsize=14];
+node [fontname="Liberation Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#EAF1E6", color="#1E4D3A"];
+edge [fontname="Liberation Sans", fontsize=9, color="#1E4D3A"];
+u [label="Usuario · navegador", fillcolor="#FFF6D6"];
+subgraph cluster_t { label="Apache Tomcat 11 · Java 21 · bin/setenv.bat (perfil, JWT_SECRET, URLs)"; style=rounded; color="#65815F";
+  w [label="webapps/ecocompra-web/\nAngular compilado + config.js\nhttp://localhost:8080/ecocompra-web/"];
+  a [label="webapps/ecocompra-tech.war\nAPI principal\n/ecocompra-tech/api/..."];
+  i [label="webapps/inventario-service.war\nServicio de inventario\n/inventario-service/api/inventario/..."]; }
+d [label="H2 en disco (.local/tomcat-datos)\no MySQL 8.4", shape=cylinder, fillcolor="#E1EBF5"];
+u -> w [label="HTML/JS"]; u -> a [label="REST + JWT"]; a -> i [label="REST + JWT"]; a -> d; i -> d [style=dashed, label="solo lectura"];
+}

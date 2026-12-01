@@ -11,6 +11,8 @@
 	<groupId>com.ecocompra</groupId>
 	<artifactId>ecocompra-tech</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
+	<!-- Actividad 07: WAR ejecutable. Se despliega en Tomcat 11 o se ejecuta con java -jar / spring-boot:run. -->
+	<packaging>war</packaging>
 	<name/>
 	<description/>
 	<url/>
@@ -47,6 +49,12 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security-test</artifactId>
 			<scope>test</scope>
+		</dependency>
+		<!-- Tomcat externo aporta el contenedor; el WAR lo conserva en WEB-INF/lib-provided para java -jar. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-tomcat</artifactId>
+			<scope>provided</scope>
 		</dependency>
 		<dependency>
 			<groupId>com.h2database</groupId>
@@ -100,6 +108,7 @@
 	</dependencies>
 
 	<build>
+		<finalName>ecocompra-tech</finalName>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>

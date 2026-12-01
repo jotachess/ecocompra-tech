@@ -41,7 +41,11 @@ export interface Sesion {
   username: string;
   roles: string[];
 }
-export const API_URL = 'http://localhost:8080/api';
+// Actividad 07: la URL de la API se toma de public/config.js para poder cambiarla al desplegar
+// (por ejemplo, en Tomcat) sin volver a compilar. Si no existe, se usa el backend local.
+export const API_URL: string = (
+  (globalThis as { ECOCOMPRA_API_URL?: string }).ECOCOMPRA_API_URL || 'http://localhost:8080/api'
+).replace(/\/+$/, '');
 
 export interface ProductoRequest {
   nombre: string;
@@ -73,4 +77,13 @@ export interface UsuarioUpdate { rol: RolUsuario; activo: boolean; }
 export interface Pagina<T> {
   content: T[]; number: number; size: number; totalElements: number;
   totalPages: number; first: boolean; last: boolean;
+}
+
+export type EstadoStock = 'SIN_STOCK' | 'BAJO_STOCK' | 'DISPONIBLE';
+export interface ProductoInventario {
+  idProducto: number; nombre: string; categoria: string; stock: number; precio: number; estado: EstadoStock;
+}
+export interface ResumenInventario {
+  totalProductos: number; unidadesTotales: number; sinStock: number; bajoStock: number;
+  umbral: number; valorInventario: number; generadoEn: string;
 }
