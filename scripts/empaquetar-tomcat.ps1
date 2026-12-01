@@ -54,7 +54,8 @@ $taskUtf8 = New-Object System.Text.UTF8Encoding($false)
 # Tomcat necesita JAVA_HOME: se toma la ruta real del Java 21 con el que se compilo.
 $taskJavaHome = $env:JAVA_HOME
 if (-not $taskJavaHome) {
-    $taskProps = & java.exe -XshowSettings:properties -version 2>&1 | ForEach-Object { "$_" }
+    # cmd /c une stderr y stdout sin que PowerShell 5.1 lo trate como error.
+    $taskProps = & cmd.exe /c 'java -XshowSettings:properties -version 2>&1'
     $taskLinea = $taskProps | Where-Object { $_ -match '^\s*java\.home\s*=' } | Select-Object -First 1
     if ($taskLinea) { $taskJavaHome = ($taskLinea -split '=', 2)[1].Trim() }
 }
