@@ -30,7 +30,7 @@ class InventarioApiTest {
         var encoder = new NimbusJwtEncoder(new ImmutableSecret<>(clave));
         Instant ahora = Instant.now();
         var claims = JwtClaimsSet.builder().issuer(emisor).subject("prueba").audience(List.of(audiencia))
-                .issuedAt(ahora.minusSeconds(60)).expiresAt(ahora.plusSeconds(segundos)).claim("roles", roles).build();
+                .issuedAt(ahora.minusSeconds(900)).expiresAt(ahora.plusSeconds(segundos)).claim("roles", roles).build();
         return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
     }
 
